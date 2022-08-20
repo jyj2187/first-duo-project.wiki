@@ -20,3 +20,44 @@ jpa를 통한 매핑을 이용한 카테고리는 정확하게는 게시판의 �
 검색조건이 늘어날수록 더 길어지게된다.  
 기본값을 설정하고 실행해봤는데 페이지네이션이 되지않았다.  
 로그를 확인해보니 페이지는 정상적으로 나누어졌으나 model로 전달할때 그냥 전체 정보를 한번에 전달하는 듯 했다.  
+---
+# 22.08.20 (작성자 : 정윤조)
+
+게시물 주소로 이미 HTTP 메서드가 보내지고 있다.
+-> 템플릿에서 새로운 주소로 메서드를 받을 수 있다.
+
+Posts와 Comments는 1:N
+양방향일 필요 없음
+
+Member와 Comments 1:N
+
+@OrderBy -> 해당 필드를 정렬해주는 어노테이션
+
+commentrequestdto에서 posts, member 객체를 받는다.
+commnetresponsedto 에서 member의 nickname과 posts의 id만 반환한다.
+
+그리고 posts의 responsedto에서 commnets의 responsedto(list)를 반환한다.
+
+
+commentresponsedto를 쓰는 이유 -> comment 엔티티를 그대로 반환하면 무한 참조가 생긴다.
+
+(+추가)
+대댓글이 달린 댓글을 삭제할 시,
+댓글의 주인을 Admin으로 바꾸고
+에러 핸들러로 댓글이 없다는 메시지를 출력 -> 댓글의 내용으로 반환
+그리고 댓글을 수정, 삭제 불가능하게 readonly로 처리
+
+requestdto.toentity()
+와 
+entity.builder()
+
+
+타임리프 문법 th:action = "@{/주소/}"
+
+타임리프 템플릿 엔진에서
+댓글을 받아오는 과정에 문제가 생김.
+request와 response는 제대로 반응한다. -> 댓글 입력을 받아 출력까진 된다.
+하지만, 댓글 내용을 requestDto에서 받아오지 못함 -> null 값.
+
+어떻게 해야 할까? 어디가 문제일까
+-> RequestDto의 생성자를 누락했다.
